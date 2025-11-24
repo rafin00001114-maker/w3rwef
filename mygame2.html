@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>4 Player Game</title>
+    <style>
+        body { margin:0; background:#222; }
+        canvas { display:block; margin:0 auto; background:#eee; }
+    </style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// Players
+let players = [
+    {x:50, y:50, color:"red", up:"w", down:"s", left:"a", right:"d"},
+    {x:700, y:50, color:"blue", up:"ArrowUp", down:"ArrowDown", left:"ArrowLeft", right:"ArrowRight"},
+    {x:50, y:400, color:"green", up:"t", down:"g", left:"f", right:"h"},
+    {x:700, y:400, color:"yellow", up:"i", down:"k", left:"j", right:"l"}
+];
+
+const speed = 5;
+let keys = {};
+
+// Key listeners
+document.addEventListener("keydown", (e)=>{ keys[e.key]=true; });
+document.addEventListener("keyup", (e)=>{ keys[e.key]=false; });
+
+// Game loop
+function gameLoop() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Move players
+    players.forEach(p => {
+        if(keys[p.up] && p.y>0) p.y -= speed;
+        if(keys[p.down] && p.y+30<canvas.height) p.y += speed;
+        if(keys[p.left] && p.x>0) p.x -= speed;
+        if(keys[p.right] && p.x+30<canvas.width) p.x += speed;
+
+        // Draw player
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 30, 30);
+    });
+
+    // Collision detection: if players touch
+    for(let i=0;i<players.length;i++){
+        for(let j=i+1;j<players.length;j++){
+            if(collide(players[i], players[j])){
+                ctx.fillStyle="black";
+                ctx.font="20px Arial";
+                ctx.fillText(`${players[i].color} tagged ${players[j].color}!`, 250, 30);
+            }
+        }
+    }
+
+    requestAnimationFrame(gameLoop);
+}
+
+// Collision function
+function collide(p1,p2){
+    return p1.x < p2.x+30 && p1.x+30 > p2.x && p1.y < p2.y+30 && p1.y+30 > p2.y;
+}
+
+// Start game
+gameLoop();
+</script>
+</body>
+</html>
